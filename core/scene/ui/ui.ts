@@ -1,6 +1,7 @@
 import { Vector2 } from '../../../utils/vector2.js';
 import { EquipmentSlot } from '../items/equipment-slot.js';
 import { Item } from '../items/item.js';
+import { IRarity } from '../items/components/rarity.js';
 import { Scene } from '../scene.js';
 import { Box } from './box.js';
 
@@ -11,6 +12,8 @@ export class UI {
     loot: Box[] = [];
     lootScroll = 0;
     lootVisibleSize = 8;
+    lootRarityFilter = 0;
+    lootRarityFilterButtons: Box[] = [];
     runMapButton: Box = new Box({ x: 350, y: 64 }, { x: 88, y: 24 }, 'Pause Map');
     tooltipBox: Box = new Box({ x: 30, y: 550 }, { x: 240, y: 260 }, 'Tooltip:');
     tooltipItem: Item|null = null;
@@ -62,5 +65,21 @@ export class UI {
             this.generic.push(box);
             this.loot.push(box);
         }
+
+        // --- Filters
+        for (let i = 0; i < 9; i++) {
+            const box = new Box({ x: this.lootOrigin.x + (i * 12), y: this.lootOrigin.y + this.boxSize + 4 }, { x: 8, y: 8 });
+            this.lootRarityFilterButtons.push(box);
+        }
+    }
+
+    getFilteredLoot(items: Item[]): { item: Item; index: number }[] {
+        return items
+            .map((item, index) => ({ item, index }))
+            .filter(({ item }) => {
+                if (this.lootRarityFilter === 0) return true;
+                if (!('rarity' in item)) return false;
+                return (item as IRarity).rarity.mods.length >= this.lootRarityFilter - 1;
+            });
     }
 }

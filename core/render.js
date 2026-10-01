@@ -27,15 +27,22 @@ function renderUI(ctx, scene) {
     }
     // Map Loot
     // --- Items
+    const filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
     const offset = scene.ui.lootScroll;
     for (let i = 0; i < scene.ui.lootVisibleSize; i++) {
         const box = scene.ui.loot[i];
-        const item = scene.loot.items[i + offset];
+        const item = filteredLoot[i + offset]?.item;
         renderItem(ctx, box, item);
+    }
+    const rarityColors = ['white', 'gray', 'blue', 'cyan', 'lime', 'gold', 'orangeRed', 'magenta', 'indigo'];
+    for (let i = 0; i < scene.ui.lootRarityFilterButtons.length; i++) {
+        const box = scene.ui.lootRarityFilterButtons[i];
+        const color = rarityColors[i];
+        renderRect(ctx, color, i === scene.ui.lootRarityFilter ? BLACK : 'gray', box.origin.x, box.origin.y, box.size.x, box.size.y);
     }
     // --- Plus
     // --- --- Right
-    if (scene.loot.items.length - scene.ui.lootScroll > scene.ui.lootVisibleSize) {
+    if (filteredLoot.length - scene.ui.lootScroll > scene.ui.lootVisibleSize) {
         let x = scene.ui.lootOrigin.x + (scene.ui.boxSize * scene.ui.lootVisibleSize) + 8;
         let y = scene.ui.lootOrigin.y + 8;
         renderText(ctx, '>', x, y + FONT_SIZE, BLACK, 32);

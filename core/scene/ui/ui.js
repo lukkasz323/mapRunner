@@ -6,6 +6,8 @@ export class UI {
     loot = [];
     lootScroll = 0;
     lootVisibleSize = 8;
+    lootRarityFilter = 0;
+    lootRarityFilterButtons = [];
     runMapButton = new Box({ x: 350, y: 64 }, { x: 88, y: 24 }, 'Pause Map');
     tooltipBox = new Box({ x: 30, y: 550 }, { x: 240, y: 260 }, 'Tooltip:');
     tooltipItem = null;
@@ -51,5 +53,21 @@ export class UI {
             this.generic.push(box);
             this.loot.push(box);
         }
+        // --- Filters
+        for (let i = 0; i < 9; i++) {
+            const box = new Box({ x: this.lootOrigin.x + (i * 12), y: this.lootOrigin.y + this.boxSize + 4 }, { x: 8, y: 8 });
+            this.lootRarityFilterButtons.push(box);
+        }
+    }
+    getFilteredLoot(items) {
+        return items
+            .map((item, index) => ({ item, index }))
+            .filter(({ item }) => {
+            if (this.lootRarityFilter === 0)
+                return true;
+            if (!('rarity' in item))
+                return false;
+            return item.rarity.mods.length >= this.lootRarityFilter - 1;
+        });
     }
 }

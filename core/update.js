@@ -27,11 +27,13 @@ export function updateGame(scene, input, deltaTime) {
             break;
         }
     }
+    const filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
     for (let i = 0; i < scene.ui.loot.length; i++) {
         const box = scene.ui.loot[i];
         if (isRectCollidingWithPoint(box, input.mouseOrigin)) {
-            const item = scene.loot.items[i + scene.ui.lootScroll];
-            tooltipItem = item;
+            const item = filteredLoot[i + scene.ui.lootScroll]?.item;
+            if (item)
+                tooltipItem = item;
             break;
         }
     }
@@ -55,9 +57,18 @@ export function updateGame(scene, input, deltaTime) {
             // Loot
             for (let i = 0; i < scene.ui.loot.length; i++) {
                 const box = scene.ui.loot[i];
-                if (scene.loot.items[i] && isRectCollidingWithPoint(box, input.mouseOrigin)) {
-                    scene.character.tryLootItem(scene.loot, i + scene.ui.lootScroll);
+                const lootEntry = filteredLoot[i + scene.ui.lootScroll];
+                if (lootEntry && isRectCollidingWithPoint(box, input.mouseOrigin)) {
+                    scene.character.tryLootItem(scene.loot, lootEntry.index);
                     console.warn('Loot');
+                }
+            }
+            // --- Filters
+            for (let i = 0; i < scene.ui.lootRarityFilterButtons.length; i++) {
+                if (isRectCollidingWithPoint(scene.ui.lootRarityFilterButtons[i], input.mouseOrigin)) {
+                    scene.ui.lootRarityFilter = i;
+                    scene.ui.lootScroll = 0;
+                    break;
                 }
             }
         }
@@ -87,7 +98,8 @@ export function updateGame(scene, input, deltaTime) {
         else if (input.isWheelDown()) {
             scene.ui.lootScroll--;
         }
-        scene.ui.lootScroll = clamp(scene.ui.lootScroll, 0, Math.max(0, scene.loot.items.length - scene.ui.lootVisibleSize));
+        const filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
+        scene.ui.lootScroll = clamp(scene.ui.lootScroll, 0, Math.max(0, filteredLoot.length - scene.ui.lootVisibleSize));
     }
     // Map run 
     if (scene.isMapActive) {
