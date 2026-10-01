@@ -27,7 +27,7 @@ export function updateGame(scene, input, deltaTime) {
             break;
         }
     }
-    const filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
+    let filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
     for (let i = 0; i < scene.ui.loot.length; i++) {
         const box = scene.ui.loot[i];
         if (isRectCollidingWithPoint(box, input.mouseOrigin)) {
@@ -60,6 +60,7 @@ export function updateGame(scene, input, deltaTime) {
                 const lootEntry = filteredLoot[i + scene.ui.lootScroll];
                 if (lootEntry && isRectCollidingWithPoint(box, input.mouseOrigin)) {
                     scene.character.tryLootItem(scene.loot, lootEntry.index);
+                    filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
                     console.warn('Loot');
                 }
             }
@@ -68,6 +69,7 @@ export function updateGame(scene, input, deltaTime) {
                 if (isRectCollidingWithPoint(scene.ui.lootRarityFilterButtons[i], input.mouseOrigin)) {
                     scene.ui.lootRarityFilter = i;
                     scene.ui.lootScroll = 0;
+                    filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
                     break;
                 }
             }
@@ -98,7 +100,6 @@ export function updateGame(scene, input, deltaTime) {
         else if (input.isWheelDown()) {
             scene.ui.lootScroll--;
         }
-        const filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
         scene.ui.lootScroll = clamp(scene.ui.lootScroll, 0, Math.max(0, filteredLoot.length - scene.ui.lootVisibleSize));
     }
     // Map run 
