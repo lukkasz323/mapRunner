@@ -1,5 +1,6 @@
 import { floatPercentageFormatted, degreesToRadians } from '../utils/utils.js';
 import { BLACK, FONT, FONT_SIZE } from './constants.js';
+import { Rarity } from './scene/items/components/rarity.js';
 export function renderGame(scene, input, canvas) {
     const ctx = canvas.getContext('2d');
     renderBackground(ctx, canvas);
@@ -34,11 +35,11 @@ function renderUI(ctx, scene) {
         const item = filteredLoot[i + offset]?.item;
         renderItem(ctx, box, item);
     }
-    const rarityColors = ['white', 'gray', 'blue', 'cyan', 'lime', 'gold', 'orangeRed', 'magenta', 'indigo'];
+    // --- Filter buttons
     for (let i = 0; i < scene.ui.lootRarityFilterButtons.length; i++) {
         const box = scene.ui.lootRarityFilterButtons[i];
-        const color = rarityColors[i];
-        renderRect(ctx, color, i === scene.ui.lootRarityFilter ? BLACK : 'gray', box.origin.x, box.origin.y, box.size.x, box.size.y);
+        const rarityColor = Rarity.getColor(i - 1);
+        renderRect(ctx, rarityColor, i === scene.ui.lootRarityFilter ? BLACK : BLACK, box.origin.x, box.origin.y, box.size.x, box.size.y, i === scene.ui.lootRarityFilter ? 4 : 2);
     }
     // --- Plus
     // --- --- Right

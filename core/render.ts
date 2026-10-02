@@ -52,11 +52,11 @@ function renderUI(ctx: CanvasRenderingContext2D, scene: Scene) {
         renderItem(ctx, box, item);
     }
 
-    const rarityColors = ['white', 'gray', 'blue', 'cyan', 'lime', 'gold', 'orangeRed', 'magenta', 'indigo'];
+    // --- Filter buttons
     for (let i = 0; i < scene.ui.lootRarityFilterButtons.length; i++) {
         const box = scene.ui.lootRarityFilterButtons[i];
-        const color = rarityColors[i];
-        renderRect(ctx, color, i === scene.ui.lootRarityFilter ? BLACK : 'gray', box.origin.x, box.origin.y, box.size.x, box.size.y);
+        const rarityColor = Rarity.getColor(i - 1);
+        renderRect(ctx, rarityColor, i === scene.ui.lootRarityFilter ? BLACK : BLACK, box.origin.x, box.origin.y, box.size.x, box.size.y, i === scene.ui.lootRarityFilter ? 4 : 2);
     }
 
     // --- Plus

@@ -61,7 +61,7 @@ export class UI {
     }
     getFilteredLoot(items) {
         return items
-            .map((item, index) => ({ item, index }))
+            .map((item, baseIndex) => ({ item, baseIndex }))
             .filter(({ item }) => {
             if (this.lootRarityFilter === 0)
                 return true;

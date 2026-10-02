@@ -73,9 +73,9 @@ export class UI {
         }
     }
 
-    getFilteredLoot(items: Item[]): { item: Item; index: number }[] {
+    getFilteredLoot(items: Item[]): { item: Item; baseIndex: number }[] {
         return items
-            .map((item, index) => ({ item, index }))
+            .map((item, baseIndex) => ({ item, baseIndex }))
             .filter(({ item }) => {
                 if (this.lootRarityFilter === 0) return true;
                 if (!('rarity' in item)) return false;

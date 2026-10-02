@@ -17,6 +17,7 @@ export function updateGame(scene, input, deltaTime) {
     if (input.keys.get('Digit4'))
         scene.mapSpeed = 32;
     // UI
+    let filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
     // --- Hover
     // --- --- Tooltip
     let tooltipItem = null;
@@ -27,7 +28,6 @@ export function updateGame(scene, input, deltaTime) {
             break;
         }
     }
-    let filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
     for (let i = 0; i < scene.ui.loot.length; i++) {
         const box = scene.ui.loot[i];
         if (isRectCollidingWithPoint(box, input.mouseOrigin)) {
@@ -59,9 +59,8 @@ export function updateGame(scene, input, deltaTime) {
                 const box = scene.ui.loot[i];
                 const lootEntry = filteredLoot[i + scene.ui.lootScroll];
                 if (lootEntry && isRectCollidingWithPoint(box, input.mouseOrigin)) {
-                    scene.character.tryLootItem(scene.loot, lootEntry.index);
+                    scene.character.tryLootItem(scene.loot, lootEntry.baseIndex);
                     filteredLoot = scene.ui.getFilteredLoot(scene.loot.items);
-                    console.warn('Loot');
                 }
             }
             // --- Filters

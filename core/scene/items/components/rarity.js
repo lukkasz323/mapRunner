@@ -7,7 +7,9 @@ export class Rarity {
         this.percentile = percentile;
     }
     getColor() {
-        const modCount = this.mods.length;
+        return Rarity.getColor(this.mods.length);
+    }
+    static getColor(modCount) {
         if (modCount > 6)
             return 'indigo';
         if (modCount === 6)
@@ -22,6 +24,8 @@ export class Rarity {
             return 'cyan';
         if (modCount === 1)
             return 'blue';
-        return 'gray';
+        if (modCount === 0)
+            return 'gray';
+        return 'white';
     }
 }

@@ -11,7 +11,10 @@ export class Rarity {
     }
 
     getColor(): string {
-        const modCount: number = this.mods.length;
+        return Rarity.getColor(this.mods.length);
+    }
+
+    static getColor(modCount: number): string {
 
         if (modCount > 6) return 'indigo';
         if (modCount === 6) return 'magenta';
@@ -20,6 +23,7 @@ export class Rarity {
         if (modCount === 3) return 'lime';
         if (modCount === 2) return 'cyan';
         if (modCount === 1) return 'blue';
-        return 'gray';
+        if (modCount === 0) return 'gray';
+        return 'white';
     }
 }
