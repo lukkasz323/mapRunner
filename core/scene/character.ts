@@ -1,4 +1,5 @@
 import { Inventory } from './inventory.js';
+import { IRarity } from './items/components/rarity.js';
 import { EquipmentSlotByItemType } from './items/equipment-slot-by-item-type.js';
 import { EquipmentSlot } from './items/equipment-slot.js';
 import { Item } from './items/item.js';
@@ -8,14 +9,34 @@ export class Character {
     level = 1;
     xp: Xp = new Xp(0);
     xpRequired = 10;
-    str = 0;
-    dex = 0;
-    int = 0;
+    baseStr = 1;
+    baseDex = 1;
+    baseInt = 1;
+    finalStr = 0;
+    finalDex = 0;
+    finalInt = 0;
     health = 100;
     bag: Inventory = new Inventory({x: 8, y: 8});
     equipment: Map<EquipmentSlot, Item|null> = new Map();
 
     constructor(public name: string) {
+    }
+
+    refresh() {
+        // Attributes based on equipment
+        const equippedItems = Array.from(this.equipment.values())
+            .filter((item): item is IRarity => item !== null && 'rarity' in item);
+        const getAttributeValue = (attributeName: string) => equippedItems.reduce(
+            (sum, item) => sum + item.rarity.mods.reduce(
+                (modSum, mod) => modSum + (mod.attribute === attributeName ? mod.value ?? 0 : 0),
+                0
+            ),
+            0
+        );
+
+        this.finalStr = this.baseStr + getAttributeValue('str');
+        this.finalDex = this.baseDex + getAttributeValue('dex');
+        this.finalInt = this.baseInt + getAttributeValue('int');
     }
 
     tryLevelUp() {
@@ -24,9 +45,9 @@ export class Character {
             this.xpRequired *= 2;
             this.level += 1;
 
-            this.str += 1;
-            this.dex += 1;
-            this.int += 1;
+            this.baseStr += 1;
+            this.baseDex += 1;
+            this.baseInt += 1;
             this.health *= 1.1;
             this.health = Math.round(this.health);
 
@@ -37,6 +58,7 @@ export class Character {
     tryUnequip(equipmentSlot: EquipmentSlot): boolean {
         if (this.bag.tryAddItem(this.equipment.get(equipmentSlot) as Item)) {
             this.equipment.set(equipmentSlot, null);
+            this.refresh();
 
             return true; // Space available
         }
@@ -44,7 +66,6 @@ export class Character {
     }
 
     trySwapEquipment(bagItemIndex: number) {
-        debugger;
         const bagItem: Item = this.bag.items[bagItemIndex];
         if (bagItem) {
             let slot: EquipmentSlot|undefined;
@@ -82,6 +103,8 @@ export class Character {
                     this.bag.removeItemAt(bagItemIndex);
                 }
             }
+
+            this.refresh();
         }
     }
 

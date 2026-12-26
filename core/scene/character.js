@@ -6,23 +6,35 @@ export class Character {
     level = 1;
     xp = new Xp(0);
     xpRequired = 10;
-    str = 0;
-    dex = 0;
-    int = 0;
+    baseStr = 1;
+    baseDex = 1;
+    baseInt = 1;
+    finalStr = 0;
+    finalDex = 0;
+    finalInt = 0;
     health = 100;
     bag = new Inventory({ x: 8, y: 8 });
     equipment = new Map();
     constructor(name) {
         this.name = name;
     }
+    refresh() {
+        // Attributes based on equipment
+        const equippedItems = Array.from(this.equipment.values())
+            .filter((item) => item !== null && 'rarity' in item);
+        const getAttributeValue = (attributeName) => equippedItems.reduce((sum, item) => sum + item.rarity.mods.reduce((modSum, mod) => modSum + (mod.attribute === attributeName ? mod.value ?? 0 : 0), 0), 0);
+        this.finalStr = this.baseStr + getAttributeValue('str');
+        this.finalDex = this.baseDex + getAttributeValue('dex');
+        this.finalInt = this.baseInt + getAttributeValue('int');
+    }
     tryLevelUp() {
         if (this.xp.quantity >= this.xpRequired) {
             this.xp.quantity -= this.xpRequired;
             this.xpRequired *= 2;
             this.level += 1;
-            this.str += 1;
-            this.dex += 1;
-            this.int += 1;
+            this.baseStr += 1;
+            this.baseDex += 1;
+            this.baseInt += 1;
             this.health *= 1.1;
             this.health = Math.round(this.health);
             this.tryLevelUp();
@@ -31,12 +43,12 @@ export class Character {
     tryUnequip(equipmentSlot) {
         if (this.bag.tryAddItem(this.equipment.get(equipmentSlot))) {
             this.equipment.set(equipmentSlot, null);
+            this.refresh();
             return true; // Space available
         }
         return false; // Bag full
     }
     trySwapEquipment(bagItemIndex) {
-        debugger;
         const bagItem = this.bag.items[bagItemIndex];
         if (bagItem) {
             let slot;
@@ -73,6 +85,7 @@ export class Character {
                     this.bag.removeItemAt(bagItemIndex);
                 }
             }
+            this.refresh();
         }
     }
     tryLootItem(loot, itemIndex) {

@@ -104,9 +104,9 @@ function renderStats(ctx, scene) {
     renderText(ctx, scene.character.name, x, y += 20);
     renderText(ctx, `Level: ${scene.character.level}`, x, y += 20);
     renderText(ctx, `XP: ${scene.character.xp.quantity} / ${scene.character.xpRequired}`, x, y += 20);
-    renderText(ctx, `STR: ${scene.character.str}`, x, y += 20);
-    renderText(ctx, `DEX: ${scene.character.dex}`, x, y += 20);
-    renderText(ctx, `INT: ${scene.character.int}`, x, y += 20);
+    renderText(ctx, `STR: ${scene.character.finalStr}`, x, y += 20);
+    renderText(ctx, `DEX: ${scene.character.finalDex}`, x, y += 20);
+    renderText(ctx, `INT: ${scene.character.finalInt}`, x, y += 20);
     renderText(ctx, `Health: ${scene.character.health}`, x, y += 20);
 }
 function renderProgressBars(ctx, scene) {

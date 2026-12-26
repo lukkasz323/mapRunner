@@ -14,7 +14,7 @@ export class MapItem extends Item implements IRarity {
     }
 
     getSurvivability(character: Character): number {
-        const strFactor = 1 + (0.01 * character.str);
+        const strFactor = 1 + (0.01 * character.finalStr);
         const formula = 1 * strFactor;
         return formula; // No clamp for now - clamp(formula, 0, 1)
     }
